@@ -1,14 +1,23 @@
-name: Gerar mod
+name: Testar mod
 on: [push, workflow_dispatch]
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: testar-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Abrir o zip
-        run: unzip -o "$(ls *.zip | head -n 1)"
+      - name: Montar o projeto
+        run: |
+          mkdir proj
+          for z in $(ls p_*.zip | sort); do unzip -o -q "$z" -d proj; done
+          cd proj
+          for p in $(find . -name '*.part00'); do f=${p%.part00}; cat "$f".part* > "$f"; rm "$f".part*; done
+          du -sh .
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -16,8 +25,33 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
-      - run: gradle build --no-daemon
-      - name: Publicar o jar
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "v$GITHUB_RUN_NUMBER" build/libs/*.jar --title "Mod $GITHUB_RUN_NUMBER" --notes "Fase 1, para teste"
+      - name: Compilar
+        run: |
+          cd proj
+          set -o pipefail
+          gradle build --no-daemon --console=plain 2>&1 | tee ../build.log
+      - name: Erros de compilacao
+        if: failure()
+        run: |
+          { echo '## ERROS DE COMPILACAO'; echo '```'; grep -E -A4 'error:|FAILURE|What went wrong' build.log | head -300; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Testar no servidor do jogo
+        id: teste
+        run: |
+          cd proj
+          set -o pipefail
+          mkdir -p run && echo 'eula=true' > run/eula.txt
+          timeout 600 gradle runGameTestServer --no-daemon --console=plain 2>&1 | tee ../test.log
+      - name: Resultado dos testes
+        if: always() && steps.teste.outcome != 'skipped'
+        run: |
+          {
+            echo '## RESULTADO DOS TESTES'; echo '```'
+            grep -E 'required tests|tests failed|Passed|All [0-9]+|GAME TESTS|\[SGTESTE\]' test.log | sed 's/^.*\]: //' | head -150
+            echo '---- problemas'
+            grep -E 'ERROR\]|Exception|Caused by|at semigod\.|failed!|FAILED' test.log | grep -v -E 'yggdrasil|authlib' | head -150
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: semigod-jar
+          path: proj/build/libs/*.jar
