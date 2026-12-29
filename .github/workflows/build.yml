@@ -233,6 +233,10 @@ jobs:
           def camp(nome, pos, espera=30):
               passo('camp_' + nome, ['execute in semigod:manhaton run tp Dev ' + pos], espera)
           cmd('execute as Dev run semigod ir acampamento'); time.sleep(20); foto('camp_entrada')
+          t0 = time.time()
+          while time.time() - t0 < 600 and 'Construção pronta: acampamento' not in open('../server.log', errors='ignore').read():
+              time.sleep(10)
+          log('ACAMPAMENTO pronto: %s (esperou mais %d s)' % ('Construção pronta: acampamento' in open('../server.log', errors='ignore').read(), time.time() - t0))
           camp('vista_geral', '0 -12 2160 180 28', 60)
           camp('praca_fogueira', '0 -50 2205 180 12')
           camp('chales_do_alto', '-10 -5 2110 135 35')
@@ -242,6 +246,10 @@ jobs:
           camp('chale_poseidon_dentro', '28.5 -58 2075 180 8')
           camp('campo_de_treino', '0 -30 1972 180 32')
           camp('lago_das_canoas', '270 -38 2395 180 28')
+          camp('panorama_entrada', '0 10 2720 180 18', 45)
+          camp('panorama_leste', '470 14 2200 90 20', 45)
+          camp('mata_e_morros', '150 -40 2330 135 8')
+          camp('campos_entre_cidade_e_acampamento', '600 -10 1350 160 16', 45)
           tecla('F1'); cmd('gamemode creative Dev'); cmd('time set day')
           passo('ilha_circe_pier', ['execute as Dev run semigod ir circe'])
           passo('ilha_circe_palacio', ['execute in semigod:mar run tp Dev 620 78 -800 180 10'], 30)
@@ -286,7 +294,7 @@ jobs:
           mkdir -p fotos proj/run
           echo 'eula=true' > proj/run/eula.txt
           printf 'online-mode=false\nenable-rcon=true\nrcon.password=teste\nrcon.port=25575\nmax-tick-time=-1\nlevel-seed=7\nlevel-type=minecraft\\:flat\ngamemode=creative\nallow-flight=true\nspawn-monsters=false\nview-distance=10\nsimulation-distance=5\n' > proj/run/server.properties
-          (cd proj && timeout 2900 gradle runServer --no-daemon --console=plain > ../server.log 2>&1 &)
+          (cd proj && timeout 3400 gradle runServer --no-daemon --console=plain > ../server.log 2>&1 &)
           for i in $(seq 1 420); do grep -q 'RCON running' server.log && break; sleep 1; done
           grep -q 'RCON running' server.log || { echo 'O SERVIDOR NAO SUBIU' | tee passeio.log; exit 1; }
           cp -r proj proj2
@@ -297,10 +305,10 @@ jobs:
           Xvfb :99 -screen 0 1280x720x24 > /dev/null 2>&1 &
           export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SG_PASSEIO=1
           sleep 3
-          (cd proj2 && timeout 2500 gradle runClient --no-daemon --console=plain > ../client.log 2>&1 &)
+          (cd proj2 && timeout 3100 gradle runClient --no-daemon --console=plain > ../client.log 2>&1 &)
           for i in $(seq 1 600); do grep -q 'Dev joined the game' server.log && break; grep -q -E 'BUILD FAILED|Crash Report' client.log 2>/dev/null && break; sleep 1; done
           if grep -q 'Dev joined the game' server.log; then
-            cd proj && (timeout 1800 python3 ../passeio.py 2>&1 | tee ../passeio.log); cd ..
+            cd proj && (timeout 2400 python3 ../passeio.py 2>&1 | tee ../passeio.log); cd ..
           else
             echo 'O JOGO NAO ENTROU NO SERVIDOR' | tee passeio.log
             import -window root fotos/00_sem_entrar.png
