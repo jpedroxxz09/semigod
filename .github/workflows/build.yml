@@ -51,251 +51,6 @@ jobs:
             grep -E 'ERROR\]|Exception|Caused by|at semigod\.|failed!|FAILED' test.log | grep -v -E 'yggdrasil|authlib' | head -150
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Resultado dos testes
-        if: always() && steps.teste.outcome != 'skipped'
-        run: |
-          {
-            echo '## RESULTADO DOS TESTES'; echo '```'
-            grep -E 'required tests|tests failed|Passed|All [0-9]+|GAME TESTS|\[SGTESTE\]' test.log | sed 's/^.*\]: //' | head -150
-            echo '---- problemas'
-            grep -E 'ERROR\]|Exception|Caused by|at semigod\.|failed!|FAILED' test.log | grep -v -E 'yggdrasil|authlib' | head -150
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Resultado dos testes
-        if: always() && steps.teste.outcome != 'skipped'
-        run: |
-          {
-            echo '## RESULTADO DOS TESTES'; echo '```'
-            grep -E 'required tests|tests failed|Passed|All [0-9]+|GAME TESTS|\[SGTESTE\]' test.log | sed 's/^.*\]: //' | head -150
-            echo '---- problemas'
-            grep -E 'ERROR\]|Exception|Caused by|at semigod\.|failed!|FAILED' test.log | grep -v -E 'yggdrasil|authlib' | head -150
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Resultado dos testes
-        if: always() && steps.teste.outcome != 'skipped'
-        run: |
-          {
-            echo '## RESULTADO DOS TESTES'; echo '```'
-            grep -E 'required tests|tests failed|Passed|All [0-9]+|GAME TESTS|\[SGTESTE\]' test.log | sed 's/^.*\]: //' | head -150
-            echo '---- problemas'
-            grep -E 'ERROR\]|Exception|Caused by|at semigod\.|failed!|FAILED' test.log | grep -v -E 'yggdrasil|authlib' | head -150
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Servidor de verdade (mapas das dimensoes)
-        if: steps.teste.outcome == 'success'
-        run: |
-          cd proj
-          rm -rf run/world
-          printf 'online-mode=false\nenable-rcon=true\nrcon.password=teste\nrcon.port=25575\nmax-tick-time=-1\nlevel-seed=7\nlevel-type=minecraft\\:flat\n' > run/server.properties
-          cat > pontos.txt <<'PONTOS'
-          semigod:mar|bau -65 23 268|-65 23 268|minecraft:chest
-          semigod:mar|bau -35 27 272|-35 27 272|minecraft:chest
-          semigod:mar|bau 151 26 288|151 26 288|minecraft:chest
-          semigod:mar|bau 174 24 292|174 24 292|minecraft:chest
-          semigod:mar|bau -207 24 68|-207 24 68|minecraft:chest
-          semigod:mar|bau -181 28 72|-181 28 72|minecraft:chest
-          semigod:mar|bau -350 23 108|-350 23 108|minecraft:chest
-          semigod:mar|bau -330 25 112|-330 25 112|minecraft:chest
-          semigod:mar|bau -12 141 -678|-12 141 -678|minecraft:chest
-          semigod:mar|bau -525 89 -404|-525 89 -404|minecraft:chest
-          semigod:mar|bau -132 87 -201|-132 87 -201|minecraft:chest
-          semigod:mar|bau -73 143 -684|-73 143 -684|minecraft:chest
-          semigod:mar|bau -67 143 -684|-67 143 -684|minecraft:chest
-          semigod:mar|bau -311 90 -246|-311 90 -246|minecraft:chest
-          semigod:mar|bau -293 90 -246|-293 90 -246|minecraft:chest
-          semigod:mar|bau -57 67 -364|-57 67 -364|minecraft:chest
-          semigod:mar|bau -35 67 -347|-35 67 -347|minecraft:chest
-          semigod:mar|bau 91 64 -299|91 64 -299|minecraft:chest
-          semigod:mar|bau -74 62 -294|-74 62 -294|minecraft:chest
-          semigod:mar|bau -47 60 -238|-47 60 -238|minecraft:chest
-          semigod:mar|bau 68 60 -339|68 60 -339|minecraft:chest
-          semigod:mar|bau 22 58 -228|22 58 -228|minecraft:chest
-          semigod:mar|bau 616 75 -835|616 75 -835|minecraft:chest
-          semigod:mar|bau 624 75 -835|624 75 -835|minecraft:chest
-          semigod:mar|bau 649 73 -794|649 73 -794|minecraft:chest
-          semigod:mar|bau 590 73 -836|590 73 -836|minecraft:chest
-          semigod:mar|bau 3072 34 3062|3072 34 3062|minecraft:chest
-          semigod:mar|bau 3043 34 3072|3043 34 3072|minecraft:chest
-          semigod:mar|bau 3028 34 3045|3028 34 3045|minecraft:chest
-          semigod:mar|bau 3047 34 3026|3047 34 3026|minecraft:chest
-          semigod:mar|bau 3072 34 3037|3072 34 3037|minecraft:chest
-          semigod:manhaton|vegos|-2736 -61 352|minecraft:gray_concrete
-          semigod:manhaton|lotus|-4391 7 354|minecraft:gold_block
-          semigod:manhaton|roda|-3760 -37 320|minecraft:white_concrete
-          semigod:manhaton|porto|-64 -59 637|minecraft:quartz_stairs
-          semigod:manhaton|ponte|-614 -56 174|minecraft:sea_lantern
-          semigod:mar|templo|-77 160 -676|minecraft:smooth_quartz
-          semigod:mar|circe|620 95 -800|minecraft:gold_block
-          semigod:mar|polifemo|-301 96 -469|semigod:veg_tronco_escuro
-          PONTOS
-          cat > rcon.py <<'RCON'
-          import socket, struct, time, sys, re
-          def pac(s, i, t, corpo):
-              d = struct.pack('<ii', i, t) + corpo.encode() + b'\x00\x00'
-              s.sendall(struct.pack('<i', len(d)) + d)
-          def ler(s):
-              def n(k):
-                  r = b''
-                  while len(r) < k:
-                      x = s.recv(k - len(r))
-                      if not x: raise IOError('fechou')
-                      r += x
-                  return r
-              t = struct.unpack('<i', n(4))[0]; d = n(t)
-              return d[8:-2].decode('utf-8', 'replace')
-          s = socket.create_connection(('127.0.0.1', 25575), 30); s.settimeout(180)
-          pac(s, 1, 3, 'teste'); ler(s)
-          def cmd(c):
-              pac(s, 2, 2, c); return re.sub('\u00a7.', '', ler(s))
-          pontos = [l.split('|') for l in open('pontos.txt').read().split('\n') if l]
-          for dim, nome, pos, bloco in pontos:
-              x, y, z = pos.split()
-              cmd(f'execute in {dim} run forceload add {x} {z}')
-          for dim in ('semigod:olimpo', 'semigod:submundo'):
-              centro = '0 0 96 96' if dim.endswith('olimpo') else '2880 90 2975 185'
-              print(dim, 'forceload:', cmd(f'execute in {dim} run forceload add {centro}'))
-          time.sleep(45)
-          ok = 0
-          for dim, nome, pos, bloco in pontos:
-              r = cmd(f'execute in {dim} if block {pos} {bloco}')
-              if 'passed' in r: ok += 1
-              else: print('FALHOU', dim, nome, pos, bloco, '->', r)
-          print(f'PONTOS CONFERIDOS NOS MAPAS: {ok} de {len(pontos)}')
-          time.sleep(10)
-          print(cmd('neoforge tps'))
-          cmd('stop')
-          RCON
-          (timeout 700 gradle runServer --no-daemon --console=plain > ../server.log 2>&1 &)
-          for i in $(seq 1 420); do grep -q 'RCON running' ../server.log && break; sleep 1; done
-          grep -q 'RCON running' ../server.log && timeout 420 python3 rcon.py 2>&1 | tee ../rcon.log || echo 'O SERVIDOR NAO SUBIU' | tee ../rcon.log
-          sleep 20
-          {
-            echo '## SERVIDOR DE VERDADE'; echo '```'
-            cat ../rcon.log | head -80
-            grep -E 'Done \(|Stopping server' ../server.log | sed 's/^.*\]: //'
-            echo '---- problemas'
-            grep -E 'ERROR\]|FATAL|Exception|Caused by|at semigod\.|Can.t keep up' ../server.log | grep -v -E 'yggdrasil|authlib' | head -80
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          grep -q 'PONTOS CONFERIDOS NOS MAPAS' ../rcon.log && ! grep -q '^FALHOU' ../rcon.log
-      - name: Servidor de verdade (mapas das dimensoes)
-        if: steps.teste.outcome == 'success'
-        run: |
-          cd proj
-          rm -rf run/world
-          printf 'online-mode=false\nenable-rcon=true\nrcon.password=teste\nrcon.port=25575\nmax-tick-time=-1\nlevel-seed=7\nlevel-type=minecraft\\:flat\n' > run/server.properties
-          cat > pontos.txt <<'PONTOS'
-          semigod:mar|bau -65 23 268|-65 23 268|minecraft:chest
-          semigod:mar|bau -35 27 272|-35 27 272|minecraft:chest
-          semigod:mar|bau 151 26 288|151 26 288|minecraft:chest
-          semigod:mar|bau 174 24 292|174 24 292|minecraft:chest
-          semigod:mar|bau -207 24 68|-207 24 68|minecraft:chest
-          semigod:mar|bau -181 28 72|-181 28 72|minecraft:chest
-          semigod:mar|bau -350 23 108|-350 23 108|minecraft:chest
-          semigod:mar|bau -330 25 112|-330 25 112|minecraft:chest
-          semigod:mar|bau -12 141 -678|-12 141 -678|minecraft:chest
-          semigod:mar|bau -525 89 -404|-525 89 -404|minecraft:chest
-          semigod:mar|bau -132 87 -201|-132 87 -201|minecraft:chest
-          semigod:mar|bau -73 143 -684|-73 143 -684|minecraft:chest
-          semigod:mar|bau -67 143 -684|-67 143 -684|minecraft:chest
-          semigod:mar|bau -311 90 -246|-311 90 -246|minecraft:chest
-          semigod:mar|bau -293 90 -246|-293 90 -246|minecraft:chest
-          semigod:mar|bau -57 67 -364|-57 67 -364|minecraft:chest
-          semigod:mar|bau -35 67 -347|-35 67 -347|minecraft:chest
-          semigod:mar|bau 91 64 -299|91 64 -299|minecraft:chest
-          semigod:mar|bau -74 62 -294|-74 62 -294|minecraft:chest
-          semigod:mar|bau -47 60 -238|-47 60 -238|minecraft:chest
-          semigod:mar|bau 68 60 -339|68 60 -339|minecraft:chest
-          semigod:mar|bau 22 58 -228|22 58 -228|minecraft:chest
-          semigod:mar|bau 616 75 -835|616 75 -835|minecraft:chest
-          semigod:mar|bau 624 75 -835|624 75 -835|minecraft:chest
-          semigod:mar|bau 649 73 -794|649 73 -794|minecraft:chest
-          semigod:mar|bau 590 73 -836|590 73 -836|minecraft:chest
-          semigod:mar|bau 3072 34 3062|3072 34 3062|minecraft:chest
-          semigod:mar|bau 3043 34 3072|3043 34 3072|minecraft:chest
-          semigod:mar|bau 3028 34 3045|3028 34 3045|minecraft:chest
-          semigod:mar|bau 3047 34 3026|3047 34 3026|minecraft:chest
-          semigod:mar|bau 3072 34 3037|3072 34 3037|minecraft:chest
-          semigod:manhaton|vegos|-2736 -61 352|minecraft:gray_concrete
-          semigod:manhaton|lotus|-4391 7 354|minecraft:gold_block
-          semigod:manhaton|roda|-3760 -37 320|minecraft:white_concrete
-          semigod:manhaton|porto|-64 -59 637|minecraft:quartz_stairs
-          semigod:manhaton|ponte|-614 -56 174|minecraft:sea_lantern
-          semigod:mar|templo|-77 160 -676|minecraft:smooth_quartz
-          semigod:mar|circe|620 95 -800|minecraft:gold_block
-          semigod:mar|polifemo|-301 96 -469|semigod:veg_tronco_escuro
-          semigod:manhaton|agua|-509 -61 1630|minecraft:water
-          semigod:manhaton|fundo|-509 -72 1630|minecraft:gravel
-          semigod:manhaton|praia|-684 -61 1630|minecraft:sand
-          semigod:manhaton|caminho|-5 -61 1910|minecraft:dirt_path
-          semigod:manhaton|terra|107 -61 2015|minecraft:coarse_dirt
-          semigod:manhaton|morango|-474 -61 2442|minecraft:rooted_dirt
-          semigod:manhaton|morro|-117 -52 2001|minecraft:grass_block
-          semigod:manhaton|pinhal|562 -57 1875|minecraft:grass_block
-          semigod:manhaton|prado|520 -61 1784|minecraft:grass_block
-          semigod:manhaton|pinheiro0|-473 -59 1825|minecraft:stripped_spruce_log
-          semigod:manhaton|pinheiro1|-382 -50 2158|minecraft:spruce_log
-          semigod:manhaton|carvalho0|-607 -60 1987|minecraft:oak_log
-          semigod:manhaton|carvalho1|-607 -59 1987|minecraft:oak_log
-          semigod:manhaton|carvalho2|-607 -58 1987|minecraft:oak_log
-          semigod:manhaton|betula0|-558 -60 2129|minecraft:birch_log
-          semigod:manhaton|betula1|-558 -59 2129|minecraft:birch_log
-          semigod:manhaton|moita0|-890 -56 2513|minecraft:flowering_azalea_leaves
-          semigod:manhaton|moita1|-890 -55 2513|minecraft:azalea_leaves
-          semigod:manhaton|pedregulho0|-713 -58 2341|minecraft:mossy_cobblestone
-          semigod:manhaton|pedregulho1|-482 -58 2082|minecraft:mossy_cobblestone
-          semigod:manhaton|pe_de_morango0|-615 -60 2528|semigod:planta_morango
-          PONTOS
-          cat > rcon.py <<'RCON'
-          import socket, struct, time, sys, re
-          def pac(s, i, t, corpo):
-              d = struct.pack('<ii', i, t) + corpo.encode() + b'\x00\x00'
-              s.sendall(struct.pack('<i', len(d)) + d)
-          def ler(s):
-              def n(k):
-                  r = b''
-                  while len(r) < k:
-                      x = s.recv(k - len(r))
-                      if not x: raise IOError('fechou')
-                      r += x
-                  return r
-              t = struct.unpack('<i', n(4))[0]; d = n(t)
-              return d[8:-2].decode('utf-8', 'replace')
-          s = socket.create_connection(('127.0.0.1', 25575), 30); s.settimeout(180)
-          pac(s, 1, 3, 'teste'); ler(s)
-          def cmd(c):
-              pac(s, 2, 2, c); return re.sub('\u00a7.', '', ler(s))
-          pontos = [l.split('|') for l in open('pontos.txt').read().split('\n') if l]
-          for dim, nome, pos, bloco in pontos:
-              x, y, z = pos.split()
-              cmd(f'execute in {dim} run forceload add {x} {z}')
-          for dim in ('semigod:olimpo', 'semigod:submundo'):
-              centro = '0 0 96 96' if dim.endswith('olimpo') else '2880 90 2975 185'
-              print(dim, 'forceload:', cmd(f'execute in {dim} run forceload add {centro}'))
-          time.sleep(45)
-          ok = 0
-          for dim, nome, pos, bloco in pontos:
-              r = cmd(f'execute in {dim} if block {pos} {bloco}')
-              if 'passed' in r: ok += 1
-              else: print('FALHOU', dim, nome, pos, bloco, '->', r)
-          print(f'PONTOS CONFERIDOS NOS MAPAS: {ok} de {len(pontos)}')
-          time.sleep(10)
-          print(cmd('neoforge tps'))
-          cmd('stop')
-          RCON
-          (timeout 700 gradle runServer --no-daemon --console=plain > ../server.log 2>&1 &)
-          for i in $(seq 1 420); do grep -q 'RCON running' ../server.log && break; sleep 1; done
-          grep -q 'RCON running' ../server.log && timeout 420 python3 rcon.py 2>&1 | tee ../rcon.log || echo 'O SERVIDOR NAO SUBIU' | tee ../rcon.log
-          sleep 20
-          {
-            echo '## SERVIDOR DE VERDADE'; echo '```'
-            cat ../rcon.log | head -80
-            grep -E 'Done \(|Stopping server' ../server.log | sed 's/^.*\]: //'
-            echo '---- problemas'
-            grep -E 'ERROR\]|FATAL|Exception|Caused by|at semigod\.|Can.t keep up' ../server.log | grep -v -E 'yggdrasil|authlib' | head -80
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          grep -q 'PONTOS CONFERIDOS NOS MAPAS' ../rcon.log && ! grep -q '^FALHOU' ../rcon.log
       - name: Servidor de verdade (mapas das dimensoes)
         if: steps.teste.outcome == 'success'
         run: |
@@ -495,7 +250,9 @@ jobs:
           for lugar in ('imperio', 'biblioteca', 'vegos', 'lotus', 'roda', 'porto', 'ponte', 'acampamento', 'condominio_leste', 'olimpo', 'mar'):
               passo(lugar, ['execute as Dev run semigod ir ' + lugar])
           # o John pediu fotos do acampamento: vários ângulos, sem a tela por cima (F1) e em modo espectador
-          cmd('gamemode spectator Dev'); cmd('time set 3000'); tecla('F1')
+          # o relógio e o tempo parados: antes as últimas fotos saíam de noite
+          cmd('gamerule doDaylightCycle false'); cmd('gamerule doWeatherCycle false'); cmd('weather clear')
+          cmd('gamemode spectator Dev'); cmd('time set 5000'); tecla('F1')
           def camp(nome, pos, espera=30):
               passo('camp_' + nome, ['execute in semigod:manhaton run tp Dev ' + pos], espera)
           cmd('execute as Dev run semigod ir acampamento'); time.sleep(20); foto('camp_entrada')
@@ -505,8 +262,7 @@ jobs:
           log('ACAMPAMENTO pronto: %s (esperou mais %d s)' % ('Construção pronta: acampamento' in open('../server.log', errors='ignore').read(), time.time() - t0))
           # posições no desenho novo do acampamento (yaw 180 = norte, 90 = oeste, -90 = leste)
           camp('vista_geral', '128 45 2460 180 30', 60)
-          camp('planta_do_alto', '-60 175 2150 180 90', 60)
-          camp('praca_fogueira', '128 -44 2230 180 16')
+          camp('praca_fogueira', '128 -36 2060 0 24')
           camp('chales_do_alto', '128 -2 2300 180 36')
           camp('chales_oeste', '100 -46 2190 90 10')
           camp('chales_novos_norte', '120 -40 1950 180 14')
@@ -552,7 +308,9 @@ jobs:
           cmd('time set 6000'); cmd('gamemode survival Dev'); cmd('execute at Dev run tp Dev ~ ~ ~ 180 8'); time.sleep(5)
           for f in (530, 525, 686, 600):
               cmd('kill @e[type=semigod:ser]')
-              log('chamar %d: %s' % (f, cmd('execute at Dev run summon semigod:ser ~ ~ ~-2.2 {semigodFicha:%d,NoAI:1b,Rotation:[0f,0f]}' % f))); time.sleep(5)
+              log('chamar %d: %s' % (f, cmd('execute as Dev at Dev run semigod chamar %d' % f))); time.sleep(3)
+              log('  parado: %s' % cmd('data merge entity @e[type=semigod:ser,limit=1,sort=nearest] {NoAI:1b}'))
+              log('  na frente: %s' % cmd('execute at Dev run tp @e[type=semigod:ser,limit=1,sort=nearest] ~ ~ ~-2.2 0 0')); time.sleep(5)
               foto('npc_%d' % f)
               subprocess.run('xdotool search --name Minecraft windowfocus 2>/dev/null; xdotool click 3', shell=True)
               time.sleep(3); foto('conversa_%d' % f)
@@ -593,7 +351,7 @@ jobs:
         run: |
           {
             echo '## JOGO DE VERDADE (cliente + servidor)'; echo '```'
-            cat passeio.log 2>/dev/null | head -120
+            grep -v -E 'Deprecation|getdata' passeio.log 2>/dev/null | head -200
             if ! grep -q 'PASSEIO COMPLETO' passeio.log; then echo '---- fim do log do jogo'; grep -A25 'What went wrong' client.log | head -40; tail -50 client.log; fi
             echo '---- problemas do jogo (cliente)'
             grep -E 'ERROR\]|FATAL|Exception|Caused by|at semigod\.|Crash Report|Missing textures|Unable to load|Unable to resolve|BUILD FAILED|What went wrong' client.log 2>/dev/null | grep -v -E 'yggdrasil|authlib|Narrator|narrator' | head -100
