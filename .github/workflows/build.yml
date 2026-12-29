@@ -252,6 +252,16 @@ jobs:
           log('ITENS segurados na mao: %d, nao reconhecidos: %s' % (len(ITENS) - len(ruins), ruins[:20]))
           cmd('item replace entity Dev weapon.mainhand with minecraft:air')
           cmd('execute as Dev run semigod ir imperio'); time.sleep(15)
+          # conversas: cada personagem parado na frente do jogador, clique direito e foto da tela
+          cmd('gamemode survival Dev'); cmd('execute in minecraft:overworld run tp Dev 0.5 -60 0.5 0 5'); time.sleep(8)
+          for f in (530, 525, 686, 600):
+              cmd('kill @e[type=semigod:ser]')
+              cmd('summon semigod:ser 0.5 -60 2.6 {semigodFicha:%d,NoAI:1b,Rotation:[180f,0f]}' % f); time.sleep(5)
+              foto('npc_%d' % f)
+              subprocess.run('xdotool search --name Minecraft windowfocus 2>/dev/null; xdotool click 3', shell=True)
+              time.sleep(3); foto('conversa_%d' % f); tecla('Escape'); time.sleep(2)
+          cmd('kill @e[type=semigod:ser]')
+          cmd('gamemode creative Dev'); cmd('execute as Dev run semigod ir imperio'); time.sleep(12)
           for t, nome in (('p', 'painel'), ('m', 'mapa'), ('n', 'bestiario'), ('j', 'diario'), ('b', 'mochila'), ('e', 'inventario')):
               tecla(t); time.sleep(4); foto('tela_' + nome); tecla('Escape'); time.sleep(2)
           tecla('F3'); time.sleep(6); foto('desempenho_F3'); tecla('F3')
