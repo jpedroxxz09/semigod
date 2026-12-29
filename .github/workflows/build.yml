@@ -154,7 +154,7 @@ jobs:
           path: proj/build/libs/*.jar
   cliente:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: Montar o projeto
@@ -228,6 +228,21 @@ jobs:
           cmd('gamemode creative Dev'); cmd('time set day'); cmd('weather clear')
           for lugar in ('imperio', 'biblioteca', 'vegos', 'lotus', 'roda', 'porto', 'ponte', 'acampamento', 'condominio_leste', 'olimpo', 'mar'):
               passo(lugar, ['execute as Dev run semigod ir ' + lugar])
+          # o John pediu fotos do acampamento: vários ângulos, sem a tela por cima (F1) e em modo espectador
+          cmd('gamemode spectator Dev'); cmd('time set 3000'); tecla('F1')
+          def camp(nome, pos, espera=30):
+              passo('camp_' + nome, ['execute in semigod:manhaton run tp Dev ' + pos], espera)
+          cmd('execute as Dev run semigod ir acampamento'); time.sleep(20); foto('camp_entrada')
+          camp('vista_geral', '0 -12 2160 180 28', 60)
+          camp('praca_fogueira', '0 -50 2205 180 12')
+          camp('chales_do_alto', '-10 -5 2110 135 35')
+          camp('chales_oeste', '-92 -48 2185 90 12')
+          camp('casa_grande', '-62 -50 2378 180 5')
+          camp('chale_zeus_dentro', '-27.5 -58 2075 180 8')
+          camp('chale_poseidon_dentro', '28.5 -58 2075 180 8')
+          camp('campo_de_treino', '0 -30 1972 180 32')
+          camp('lago_das_canoas', '270 -38 2395 180 28')
+          tecla('F1'); cmd('gamemode creative Dev'); cmd('time set day')
           passo('ilha_circe_pier', ['execute as Dev run semigod ir circe'])
           passo('ilha_circe_palacio', ['execute in semigod:mar run tp Dev 620 78 -800 180 10'], 30)
           log('CIRCE apareceu: ' + cmd('execute in semigod:mar if entity @e[type=semigod:ser,nbt={semigodFicha:911}]'))
@@ -270,22 +285,22 @@ jobs:
           PASSEIO
           mkdir -p fotos proj/run
           echo 'eula=true' > proj/run/eula.txt
-          printf 'online-mode=false\nenable-rcon=true\nrcon.password=teste\nrcon.port=25575\nmax-tick-time=-1\nlevel-seed=7\nlevel-type=minecraft\\:flat\ngamemode=creative\nallow-flight=true\nspawn-monsters=false\nview-distance=6\nsimulation-distance=5\n' > proj/run/server.properties
-          (cd proj && timeout 1500 gradle runServer --no-daemon --console=plain > ../server.log 2>&1 &)
+          printf 'online-mode=false\nenable-rcon=true\nrcon.password=teste\nrcon.port=25575\nmax-tick-time=-1\nlevel-seed=7\nlevel-type=minecraft\\:flat\ngamemode=creative\nallow-flight=true\nspawn-monsters=false\nview-distance=10\nsimulation-distance=5\n' > proj/run/server.properties
+          (cd proj && timeout 2900 gradle runServer --no-daemon --console=plain > ../server.log 2>&1 &)
           for i in $(seq 1 420); do grep -q 'RCON running' server.log && break; sleep 1; done
           grep -q 'RCON running' server.log || { echo 'O SERVIDOR NAO SUBIU' | tee passeio.log; exit 1; }
           cp -r proj proj2
           rm -rf proj2/run
           mkdir -p proj2/run-client/config
-          printf 'version:3955\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:6\nsimulationDistance:5\nmaxFps:30\nenableVsync:false\ngraphicsMode:0\nguiScale:2\n' > proj2/run-client/options.txt
+          printf 'version:3955\nonboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\npauseOnLostFocus:false\nrenderDistance:10\nsimulationDistance:5\nmaxFps:30\nenableVsync:false\ngraphicsMode:0\nguiScale:2\n' > proj2/run-client/options.txt
           echo 'earlyWindowControl = false' > proj2/run-client/config/fml.toml
           Xvfb :99 -screen 0 1280x720x24 > /dev/null 2>&1 &
           export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 SG_PASSEIO=1
           sleep 3
-          (cd proj2 && timeout 1300 gradle runClient --no-daemon --console=plain > ../client.log 2>&1 &)
+          (cd proj2 && timeout 2500 gradle runClient --no-daemon --console=plain > ../client.log 2>&1 &)
           for i in $(seq 1 600); do grep -q 'Dev joined the game' server.log && break; grep -q -E 'BUILD FAILED|Crash Report' client.log 2>/dev/null && break; sleep 1; done
           if grep -q 'Dev joined the game' server.log; then
-            cd proj && (timeout 900 python3 ../passeio.py 2>&1 | tee ../passeio.log); cd ..
+            cd proj && (timeout 1800 python3 ../passeio.py 2>&1 | tee ../passeio.log); cd ..
           else
             echo 'O JOGO NAO ENTROU NO SERVIDOR' | tee passeio.log
             import -window root fotos/00_sem_entrar.png
