@@ -287,6 +287,7 @@ jobs:
           {
             echo '## JOGO DE VERDADE (cliente + servidor)'; echo '```'
             cat passeio.log 2>/dev/null | head -120
+            if ! grep -q 'PASSEIO COMPLETO' passeio.log; then echo '---- fim do log do jogo'; grep -A25 'What went wrong' client.log | head -40; tail -50 client.log; fi
             echo '---- problemas do jogo (cliente)'
             grep -E 'ERROR\]|FATAL|Exception|Caused by|at semigod\.|Crash Report|Missing textures|Unable to load|Unable to resolve|BUILD FAILED|What went wrong' client.log 2>/dev/null | grep -v -E 'yggdrasil|authlib|Narrator|narrator' | head -100
             echo '---- avisos do mod no cliente'
