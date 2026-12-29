@@ -108,15 +108,15 @@ jobs:
           semigod:manhaton|prado|520 -61 1784|minecraft:grass_block
           semigod:manhaton|pinheiro0|-382 -50 2158|minecraft:spruce_log
           semigod:manhaton|pinheiro1|-382 -49 2158|minecraft:spruce_log
-          semigod:manhaton|carvalho0|-607 -60 1987|minecraft:oak_log
-          semigod:manhaton|carvalho1|-607 -59 1987|minecraft:oak_log
-          semigod:manhaton|carvalho2|-607 -58 1987|minecraft:oak_log
+          semigod:manhaton|carvalho0|-607 -58 1987|minecraft:oak_log
+          semigod:manhaton|carvalho1|-607 -57 1987|minecraft:oak_log
+          semigod:manhaton|carvalho2|-607 -56 1987|minecraft:oak_log
           semigod:manhaton|betula0|-558 -60 2129|minecraft:birch_log
           semigod:manhaton|betula1|-558 -59 2129|minecraft:birch_log
           semigod:manhaton|moita0|-890 -56 2513|minecraft:flowering_azalea_leaves
           semigod:manhaton|moita1|-890 -55 2513|minecraft:azalea_leaves
-          semigod:manhaton|pedregulho0|-713 -58 2341|minecraft:mossy_cobblestone
-          semigod:manhaton|pedregulho1|-482 -58 2082|minecraft:mossy_cobblestone
+          semigod:manhaton|pedregulho0|-699 -57 2340|minecraft:mossy_cobblestone
+          semigod:manhaton|pedregulho1|-689 -57 2367|minecraft:mossy_cobblestone
           semigod:manhaton|pe_de_morango0|-615 -60 2528|semigod:planta_morango
           PONTOS
           cat > rcon.py <<'RCON'
@@ -276,6 +276,8 @@ jobs:
           camp('lago_das_canoas', '300 -30 2420 180 30')
           camp('cachoeiras', '-378 -40 2190 180 10')
           camp('entrada_do_alto', '508 -40 2700 180 14')
+          camp('entrada_praca', '508 -44 2578 0 22', 45)
+          camp('entrada_estrada', '508 -52 2674 180 8', 45)
           camp('panorama_entrada', '0 30 2760 180 20', 45)
           camp('panorama_leste', '720 30 2150 90 20', 45)
           camp('campos_entre_cidade_e_acampamento', '600 -10 1350 160 16', 45)
