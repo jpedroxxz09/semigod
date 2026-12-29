@@ -152,6 +152,14 @@ jobs:
               if 'passed' in r: ok += 1
               else: print('FALHOU', dim, nome, pos, bloco, '->', r)
           print(f'PONTOS CONFERIDOS NOS MAPAS: {ok} de {len(pontos)}')
+          # a barreira do acampamento de ponta a ponta: um zumbi posto lá dentro tem de ir parar do lado de fora
+          for p in ('0 2640', '0 2666'):
+              cmd('execute in semigod:manhaton run forceload add ' + p)
+          time.sleep(5)
+          print(cmd('execute in semigod:manhaton run summon zombie 0 -55 2640 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,NoGravity:1b,Tags:["sg_barreira"]}'))
+          time.sleep(5)
+          r = cmd('execute in semigod:manhaton if entity @e[tag=sg_barreira,x=-8,dx=16,y=-64,dy=200,z=2663,dz=8]')
+          print('BARREIRA NO SERVIDOR: ' + ('ok, o zumbi foi jogado para fora' if 'passed' in r else 'FALHOU -> ' + r + ' | ' + cmd('data get entity @e[tag=sg_barreira,limit=1] Pos')))
           time.sleep(10)
           print(cmd('neoforge tps'))
           cmd('stop')
@@ -168,7 +176,7 @@ jobs:
             grep -E 'ERROR\]|FATAL|Exception|Caused by|at semigod\.|Can.t keep up' ../server.log | grep -v -E 'yggdrasil|authlib' | head -80
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          grep -q 'PONTOS CONFERIDOS NOS MAPAS' ../rcon.log && ! grep -q '^FALHOU' ../rcon.log
+          grep -q 'PONTOS CONFERIDOS NOS MAPAS' ../rcon.log && ! grep -q '^FALHOU' ../rcon.log && grep -q 'BARREIRA NO SERVIDOR: ok' ../rcon.log
       - uses: actions/upload-artifact@v4
         with:
           name: semigod-jar
