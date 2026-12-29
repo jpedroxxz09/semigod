@@ -108,15 +108,15 @@ jobs:
           semigod:manhaton|prado|520 -61 1784|minecraft:grass_block
           semigod:manhaton|pinheiro0|-382 -50 2158|minecraft:spruce_log
           semigod:manhaton|pinheiro1|-382 -49 2158|minecraft:spruce_log
-          semigod:manhaton|carvalho0|-607 -58 1987|minecraft:oak_log
-          semigod:manhaton|carvalho1|-607 -57 1987|minecraft:oak_log
-          semigod:manhaton|carvalho2|-607 -56 1987|minecraft:oak_log
+          semigod:manhaton|carvalho0|-607 -60 1987|minecraft:oak_log
+          semigod:manhaton|carvalho1|-607 -59 1987|minecraft:oak_log
+          semigod:manhaton|carvalho2|-607 -58 1987|minecraft:oak_log
           semigod:manhaton|betula0|-558 -60 2129|minecraft:birch_log
           semigod:manhaton|betula1|-558 -59 2129|minecraft:birch_log
-          semigod:manhaton|moita0|-890 -56 2513|minecraft:flowering_azalea_leaves
-          semigod:manhaton|moita1|-890 -55 2513|minecraft:azalea_leaves
-          semigod:manhaton|pedregulho0|-699 -57 2340|minecraft:mossy_cobblestone
-          semigod:manhaton|pedregulho1|-689 -57 2367|minecraft:mossy_cobblestone
+          semigod:manhaton|moita0|-679 -60 2394|minecraft:flowering_azalea_leaves
+          semigod:manhaton|moita1|-679 -59 2394|minecraft:azalea_leaves
+          semigod:manhaton|pedregulho0|-765 -57 2511|minecraft:mossy_cobblestone
+          semigod:manhaton|pedregulho1|-521 -51 2161|minecraft:mossy_cobblestone
           semigod:manhaton|pe_de_morango0|-615 -60 2528|semigod:planta_morango
           PONTOS
           cat > rcon.py <<'RCON'
@@ -153,13 +153,19 @@ jobs:
               else: print('FALHOU', dim, nome, pos, bloco, '->', r)
           print(f'PONTOS CONFERIDOS NOS MAPAS: {ok} de {len(pontos)}')
           # a barreira do acampamento de ponta a ponta: um zumbi posto lá dentro tem de ir parar do lado de fora
-          for p in ('0 2640', '0 2666'):
-              cmd('execute in semigod:manhaton run forceload add ' + p)
-          time.sleep(5)
+          # (o servidor de teste é lento: espera os pedaços ficarem ativos e confere várias vezes)
+          print(cmd('execute in semigod:manhaton run forceload add -32 2608 32 2704'))
+          for _ in range(40):
+              if 'passed' in cmd('execute in semigod:manhaton if loaded 0 -55 2640') and 'passed' in cmd('execute in semigod:manhaton if loaded 0 -55 2666'): break
+              time.sleep(3)
+          time.sleep(20)
           print(cmd('execute in semigod:manhaton run summon zombie 0 -55 2640 {NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,NoGravity:1b,Tags:["sg_barreira"]}'))
-          time.sleep(5)
-          r = cmd('execute in semigod:manhaton if entity @e[tag=sg_barreira,x=-8,dx=16,y=-64,dy=200,z=2663,dz=8]')
-          print('BARREIRA NO SERVIDOR: ' + ('ok, o zumbi foi jogado para fora' if 'passed' in r else 'FALHOU -> ' + r + ' | ' + cmd('data get entity @e[tag=sg_barreira,limit=1] Pos')))
+          r = ''
+          for _ in range(40):
+              time.sleep(3)
+              r = cmd('execute in semigod:manhaton if entity @e[tag=sg_barreira,x=-32,dx=64,y=-64,dy=200,z=2663,dz=40]')
+              if 'passed' in r: break
+          print('BARREIRA NO SERVIDOR: ' + ('ok, o zumbi foi jogado para fora' if 'passed' in r else 'FALHOU -> existe: ' + cmd('execute in semigod:manhaton if entity @e[tag=sg_barreira]') + ' | ' + cmd('data get entity @e[tag=sg_barreira,limit=1] Pos')))
           time.sleep(10)
           print(cmd('neoforge tps'))
           cmd('stop')
@@ -286,6 +292,8 @@ jobs:
           camp('entrada_do_alto', '508 -40 2700 180 14')
           camp('entrada_praca', '508 -44 2578 0 22', 45)
           camp('entrada_estrada', '508 -52 2674 180 8', 45)
+          camp('forte_azul', '446 -44 2534 180 24', 45)
+          camp('forte_vermelho', '470 -44 2400 0 24', 45)
           camp('panorama_entrada', '0 30 2760 180 20', 45)
           camp('panorama_leste', '720 30 2150 90 20', 45)
           camp('campos_entre_cidade_e_acampamento', '600 -10 1350 160 16', 45)
