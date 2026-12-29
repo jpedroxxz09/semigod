@@ -104,7 +104,7 @@ jobs:
           semigod:manhaton|terra|107 -61 2015|minecraft:coarse_dirt
           semigod:manhaton|morango|-474 -61 2442|minecraft:rooted_dirt
           semigod:manhaton|morro|-117 -52 2001|minecraft:grass_block
-          semigod:manhaton|pinhal|562 -57 1875|minecraft:grass_block
+          semigod:manhaton|pinhal|611 -57 1784|minecraft:podzol
           semigod:manhaton|prado|520 -61 1784|minecraft:grass_block
           semigod:manhaton|pinheiro0|-382 -50 2158|minecraft:spruce_log
           semigod:manhaton|pinheiro1|-382 -49 2158|minecraft:spruce_log
@@ -113,10 +113,10 @@ jobs:
           semigod:manhaton|carvalho2|-607 -58 1987|minecraft:oak_log
           semigod:manhaton|betula0|-558 -60 2129|minecraft:birch_log
           semigod:manhaton|betula1|-558 -59 2129|minecraft:birch_log
-          semigod:manhaton|moita0|-679 -60 2394|minecraft:flowering_azalea_leaves
-          semigod:manhaton|moita1|-679 -59 2394|minecraft:azalea_leaves
-          semigod:manhaton|pedregulho0|-765 -57 2511|minecraft:mossy_cobblestone
-          semigod:manhaton|pedregulho1|-521 -51 2161|minecraft:mossy_cobblestone
+          semigod:manhaton|moita0|-916 -60 2404|minecraft:flowering_azalea_leaves
+          semigod:manhaton|moita1|-916 -59 2404|minecraft:azalea_leaves
+          semigod:manhaton|pedregulho0|-791 -59 2305|minecraft:mossy_cobblestone
+          semigod:manhaton|pedregulho1|-603 -59 2153|minecraft:mossy_cobblestone
           semigod:manhaton|pe_de_morango0|-615 -60 2528|semigod:planta_morango
           PONTOS
           cat > rcon.py <<'RCON'
@@ -179,6 +179,7 @@ jobs:
             cat ../rcon.log | head -80
             grep -E 'Done \(|Stopping server' ../server.log | sed 's/^.*\]: //'
             echo '---- problemas'
+            grep SGBARREIRA ../server.log | sed 's/^.*\]: //' | head -5
             grep -E 'ERROR\]|FATAL|Exception|Caused by|at semigod\.|Can.t keep up' ../server.log | grep -v -E 'yggdrasil|authlib' | head -80
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
@@ -292,11 +293,21 @@ jobs:
           camp('entrada_do_alto', '508 -40 2700 180 14')
           camp('entrada_praca', '508 -44 2578 0 22', 45)
           camp('entrada_estrada', '508 -52 2674 180 8', 45)
-          camp('forte_azul', '446 -44 2534 180 24', 45)
-          camp('forte_vermelho', '470 -44 2400 0 24', 45)
+          camp('forte_azul', '760 -44 2324 180 22', 45)
+          camp('forte_vermelho', '760 -44 2436 0 22', 45)
+          camp('rio_e_pontes', '740 -46 2350 -20 22', 45)
+          camp('floresta_da_bandeira', '660 -20 2270 -45 32', 45)
           camp('panorama_entrada', '0 30 2760 180 20', 45)
           camp('panorama_leste', '720 30 2150 90 20', 45)
           camp('campos_entre_cidade_e_acampamento', '600 -10 1350 160 16', 45)
+          # uma partida de verdade: preparacao, painel, luta e mapa tatico
+          passo('bandeira_preparo', ['execute in semigod:manhaton run tp Dev 760 -58 2330', 'execute as Dev run semigod bandeira'], 30)
+          passo('bandeira_painel', ['execute as Dev run semigod bandeira painel'], 5); tecla('Escape'); time.sleep(100)
+          passo('bandeira_luta', ['execute in semigod:manhaton run tp Dev 760 -52 2352 0 18'], 20)
+          passo('bandeira_luta_rio', ['execute in semigod:manhaton run tp Dev 744 -54 2368 -40 24'], 25)
+          passo('bandeira_mapa', ['execute as Dev run semigod bandeira mapa'], 5); tecla('Escape'); time.sleep(2)
+          cmd('execute as Dev run semigod bandeira sair'); time.sleep(5)
+          log('PARTIDA erros no servidor: %d' % len(re.findall(r'Exception|ERROR.*semigod', open('../server.log', errors='ignore').read())))
           tecla('F1'); cmd('gamemode creative Dev'); cmd('time set day')
           passo('ilha_circe_pier', ['execute as Dev run semigod ir circe'])
           passo('ilha_circe_palacio', ['execute in semigod:mar run tp Dev 620 78 -800 180 10'], 30)
